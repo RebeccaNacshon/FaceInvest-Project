@@ -11,9 +11,14 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 from sklearn.preprocessing import StandardScaler
 
-HERE = Path(__file__).parent
+# This script is inside `notebooks/`, so move one folder up to the project root.
+# Building the path from this file means the script works no matter which folder
+# you are in when you run it from Terminal or Conda.
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DATA_PATH = PROJECT_ROOT / "data" / "raw" / "AI Eng" / "projects_technology.csv"
 
-df = pd.read_csv(HERE / "projects_technology.csv", dtype={"project_id": str})
+# project_id is an identifier, so preserve it as text rather than a number.
+df = pd.read_csv(DATA_PATH, dtype={"project_id": str})
 train = df[df["split"] == "train"]
 val = df[df["split"] == "val"]
 test = df[df["split"] == "test"]
