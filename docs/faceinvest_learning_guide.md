@@ -1,67 +1,74 @@
-# FaceInvest learning guide
+# FaceInvest: Incremental Project Tutorial
 
-## How to use this guide
+## Working agreement
 
-This guide is a companion for learning, not a solution to copy. Run one section,
-read its explanation, inspect its output, then explain it in your own words. It
-covers the starter script and EDA notebook currently in the repository. We will
-extend it when we build each next model together.
+We advance one checkpoint at a time. At each checkpoint you run a small piece of
+code, inspect the result, explain it in your own words, and only then move on.
+We do not add a complicated model just because it might increase a score.
 
-## 1. The problem
+## Goal and metric
 
-For each project, we know information that existed before its outcome: structured
-details, written pitch, and an image. A classifier estimates:
+The target is whether a Kickstarter project reaches its funding goal. A classifier
+estimates a probability:
 
-```text
-p = P(successful = 1 | information available before launch)
+    p = P(successful = 1 | information available before the outcome)
+
+The main metric is ROC-AUC. For one randomly selected successful project `i` and
+one failed project `j`, it is the probability the successful project scores higher:
+
+    AUC = P(score_i > score_j | y_i = 1, y_j = 0)
+
+`0.50` means chance ranking; `1.00` means perfect ranking. Accuracy depends on a
+chosen cutoff (for example 0.5), so AUC is a better first comparison.
+
+## Checkpoint 0 - environment
+
+### Why
+
+Reliable paths and packages prevent confusing failures before modelling begins.
+
+### Run in Terminal
+
+    cd /Users/rebeccanacshonov/anaconda_projects/AI10/AI/faceinvest
+    python3 -m venv .venv
+    source .venv/bin/activate
+    pip install -r requirements.txt
+    jupyter notebook
+
+If you prefer Anaconda Navigator, create a Python environment there, install the
+packages in `requirements.txt`, and open this project directory with Jupyter.
+
+### Folder map
+
+- `data/raw/AI Eng/`: supplied table, fixed splits, and images.
+- `notebooks/`: our analysis and modelling work.
+- `docs/`: learning material and report assets.
+- `outputs/`: charts, metrics, and saved predictions.
+
+## Checkpoint 1 - supplied starter baseline
+
+### Purpose
+
+The starter script is not a final model. It proves the full pipeline works:
+load data, split it, preprocess it, train, and evaluate. A small baseline is
+important because every later model must beat it fairly.
+
+### First edit: correct the data path
+
+The original starter script was next to the CSV; it now sits in `notebooks/`.
+Replace its `HERE` and CSV-reading lines with:
+
+```python
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DATA_PATH = PROJECT_ROOT / 'data' / 'raw' / 'AI Eng' / 'projects_technology.csv'
+df = pd.read_csv(DATA_PATH, dtype={'project_id': str})
 ```
 
-`p` is a probability estimate, not a promise. A project with `p = 0.70` is
-ranked above one with `p = 0.30`; it does not mean seven of ten copies must win.
+`Path(__file__)` is this script's location. `.resolve()` makes it absolute.
+`.parents[1]` moves from `notebooks/` to the project root. `/` joins path pieces
+safely. An ID is text, not a quantity, so `project_id` is explicitly read as text.
 
-### ROC-AUC
-
-For a randomly selected successful project `i` and failed project `j`, AUC is:
-
-```text
-AUC = P(score_i > score_j | y_i = 1, y_j = 0)
-```
-
-It measures ranking without committing to a decision cutoff such as 0.5. `0.50`
-is chance ranking and `1.00` is perfect ranking.
-
-## 2. `starter_notebook.py`, line by line
-
-### Docstring
-
-The triple-quoted text at the top is documentation. It says the supplied script
-loads tabular features, fits logistic regression, and reports AUC. It is not
-executed as modelling code.
-
-### `from pathlib import Path`
-
-`Path` makes paths portable across systems. It prevents hard-coding a personal
-computer's folder location.
-
-### Imports
-
-`pandas` reads the CSV into a table. `LogisticRegression` is a baseline
-classifier. `roc_auc_score` measures ranking quality. `StandardScaler` puts
-input features on comparable scales.
-
-### `HERE = Path(__file__).parent`
-
-`__file__` is the script path and `.parent` is its containing directory. The
-supplied script originally expected the CSV beside it. In this repository, data
-are in `data/raw/AI Eng`; we will adapt this path together. This demonstrates why
-paths should be explicit rather than relying on the current working folder.
-
-### `pd.read_csv(..., dtype={'project_id': str})`
-
-This loads the table. An ID is a label, not a quantity, so reading it as text
-preserves it exactly and avoids implying that larger IDs have larger meaning.
-
-### Train, validation, test
+### Split code
 
 ```python
 train = df[df['split'] == 'train']
@@ -69,164 +76,149 @@ val = df[df['split'] == 'val']
 test = df[df['split'] == 'test']
 ```
 
-`df[...]` filters rows with a Boolean condition. Training data learn parameters;
-validation data choose settings; test data are untouched until the final report.
-Changing a model after looking at test performance leaks test information.
+The condition makes a True/False mask; pandas retains the True rows. Training
+data learn model weights. Validation data select settings. Test data are used only
+after the model is selected. Changing a model after seeing test AUC leaks test
+information and makes its score unreliable.
 
-### `feats = [...]`
+### Feature arrays
 
-This explicit list defines the allowed inputs. It intentionally excludes outcome
-columns. Writing an explicit list is the simplest defence against leakage.
+`X` conventionally means input matrix and `y` target vector. Rows are projects;
+columns are features. `.to_numpy(float)` converts the pandas table into numeric
+arrays understood by scikit-learn.
 
-### `Xtr`, `ytr`, and `.to_numpy(float)`
+### Standardisation
 
-By convention, `X` is an input matrix and `y` is its label vector. Projects are
-rows and features are columns. `.to_numpy(float)` converts a pandas table into
-numbers scikit-learn can use.
-
-### `StandardScaler().fit(Xtr)`
-
-For each feature, the scaler learns a training mean `mu` and standard deviation
-`sigma`, then transforms values as:
-
-```text
-z = (x - mu) / sigma
+```python
+scaler = StandardScaler().fit(Xtr)
+Xtr_scaled = scaler.transform(Xtr)
 ```
 
-It fits only on training data. Calling `fit` on validation/test data would allow
-those sets to influence preprocessing. `.transform` applies learned values only.
+For each feature, the scaler learns training mean `mu` and standard deviation
+`sigma`, then transforms values using `z = (x - mu) / sigma`. It must fit only on
+training data. Applying the same fitted scaler to validation/test is correct;
+fitting a fresh scaler on them would leak information.
 
-### Logistic regression
-
-The model computes a weighted sum then applies a sigmoid:
+### Logistic-regression mathematics
 
 ```text
-logit = w_1 x_1 + ... + w_d x_d + b
+logit = w dot x + b
 p = 1 / (1 + exp(-logit))
 ```
 
-`max_iter=2000` lets the optimiser converge. `class_weight='balanced'` gives the
-less frequent class more influence if the classes are imbalanced.
-
-### `fit(...)` and binary cross-entropy
-
-`fit` learns weights that minimise:
+The weighted sum is converted to probability by sigmoid. Training minimises
+binary cross-entropy:
 
 ```text
 loss = -[y log(p) + (1-y) log(1-p)]
 ```
 
-This strongly penalises being confident and wrong.
+It strongly penalises confident wrong predictions. `max_iter=2000` gives the
+optimiser room to converge. `class_weight='balanced'` gives the less frequent
+class appropriate influence. `predict_proba(... )[:, 1]` selects each row's
+probability for class 1, which ROC-AUC needs.
 
-### `predict_proba(... )[:, 1]`
+### Run and learn
 
-The output has probability for class 0 and class 1. `[:, 1]` means all rows,
-second column: the predicted probability of success. AUC uses these scores rather
-than fixed 0/1 predictions.
+Run:
 
-### Printed AUC
+    python notebooks/starter_notebook.py
 
-The `f'...'` strings are formatted strings; `:.3f` prints three decimals. Use
-validation AUC while developing. Test AUC belongs only in the final result.
+Record split sizes and validation AUC. Initially discuss validation only. Is it
+above 0.50? Is a training score much larger than validation? A large gap suggests
+overfitting. Bring the exact output before we change any model code.
 
-## 3. EDA notebook, line by line
+## Checkpoint 2 - exploratory analysis
 
-### Imports, seed, and paths
+Open `notebooks/01_data_setup_and_eda.ipynb` and run cells top to bottom.
 
-`Path`, `pandas`, `matplotlib`, `seaborn`, and `PIL.Image` handle locations,
-tables, charts, chart style, and PNGs. `RANDOM_SEED = 42` makes the chosen sample
-repeatable. `PROJECT_ROOT`, `DATA_DIR`, `CSV_PATH`, and `FACES_DIR` build each
-file location clearly. The two `assert` lines stop the notebook early if the
-dataset was not extracted where expected.
+### Why each section exists
 
-### Loading and preview
+- Imports and paths: ensure files are found; `assert` fails early when not.
+- `head()` and `dtypes`: confirm correct file, columns, and types.
+- Target/leakage list: blocks post-outcome columns from becoming inputs.
+- Split table: verifies 1,684 train / 361 validation / 361 test projects.
+- Missing-value table: tells us whether imputation is needed.
+- Category counts: exposes rare categories before one-hot encoding.
+- Target chart: checks class balance.
+- Image-path test: confirms every spreadsheet row has a PNG.
+- Image grid: checks face crops, colour channels, and image-size variation.
 
-`pd.read_csv` loads the table; `len(df)` counts rows; `len(df.columns)` counts
-fields; `df.head()` displays five examples; `df.dtypes` checks data types. These
-are the first safeguards against reading the wrong file.
+### Write down after EDA
 
-### Target and leakage list
+Record total rows, split sizes, class proportion, missing columns, rare categories,
+and missing images. These facts determine preprocessing and expose silent bugs.
 
-`TARGET = 'is_successful'` gives the label one visible name. The following
-assertion confirms it exists. `OUTCOME_COLUMNS` records every known
-post-campaign field, and the list comprehension keeps only fields actually
-present in this dataset version.
+## Checkpoint 3 - tabular MLP
 
-### Split summary
+### Why an MLP
 
-`groupby('split')[TARGET].agg(projects='size', success_rate='mean')` separates
-the table by split. `size` counts rows. Since labels are 0/1, their mean equals
-the successful-project fraction. `.reindex` fixes display order. The assertion
-checks the expected 1,684 / 361 / 361 split.
-
-### Missingness and feature lists
-
-`df.isna().sum()` counts missing values. Dividing by dataset length produces a
-percentage. The numeric/categorical lists document Task 1 inputs. `describe()`
-produces count, mean, standard deviation, quartiles, minimum, maximum;
-`value_counts()` counts categories. These outputs determine later imputation and
-one-hot encoding choices.
-
-### Target chart
-
-`sns.countplot` draws one bar per target class. `ax.bar_label` writes counts on
-the bars. The graph checks class balance before we choose a training loss.
-
-### Image check and grid
-
-`map(lambda project_id: ...)` turns every ID into its expected PNG path. A second
-map tests `.exists()`. The assertion prevents a silent mismatch between table and
-images. `query("split == 'train'")` limits the sample to training examples.
-`sample(..., random_state=RANDOM_SEED)` draws the same nine projects each run.
-
-`plt.subplots(3, 3)` creates nine image axes. `Image.open` loads each PNG;
-`convert('RGB')` guarantees three colour channels; `imshow` displays it;
-`set_title` adds the outcome/category; `axis('off')` removes irrelevant ticks.
-
-## 4. Choosing models deliberately
-
-### Structured data: MLP
-
-One-hot encoding changes a category into 0/1 indicator columns. A small MLP can
-learn nonlinear combinations:
+The structured columns are compact numeric/categorical inputs. One-hot encoding
+turns categories into indicator columns. A small MLP can learn nonlinear effects:
 
 ```text
-h = ReLU(W_1 x + b_1)
-logit = W_2 h + b_2
+h = ReLU(W1 x + b1)
+logit = W2 h + b2
 p = sigmoid(logit)
 ```
 
-We start small and compare with logistic regression. Extra layers are useful only
-when validation AUC improves.
+The logistic baseline remains essential. If the MLP does not improve validation
+AUC, prefer the simpler model.
 
-### Text: TF-IDF before a Transformer
+### Prevent overfitting
 
-TF-IDF weights words that are frequent in one document but uncommon across all
-documents:
+- Start with one hidden layer of 16 or 32 units.
+- Use early stopping at the best validation AUC.
+- Add dropout only if training improves while validation worsens.
+- Change one hyperparameter at a time and log the result.
+- Never select a model using test performance.
+
+### Are better models possible?
+
+Gradient-boosted trees such as XGBoost or CatBoost often excel on tabular data and
+are worthwhile optional benchmarks. The MLP is still appropriate because it is
+the required PyTorch learning task. A better score is meaningful only when the
+comparison, data split, and preprocessing are equally fair.
+
+## Checkpoint 4 - text model
+
+Start with TF-IDF plus a small classifier. It is fast, interpretable, and suitable
+for 1,684 training projects. It weights a word highly when common in one document
+but uncommon across all documents:
 
 ```text
 tfidf(term, document) = term_frequency * log(N / document_frequency)
 ```
 
-It is strong and inspectable on small data. BERT understands word order and
-context but has only 1,684 training examples here, so fine-tuning can overfit.
-We first master TF-IDF, then add BERT only with early stopping and a small rate.
+DistilBERT can understand word order and context, but may overfit this small
+dataset. Try it only after TF-IDF works, using a low learning rate, few epochs,
+and early stopping. Text-only means title and blurb only: no goal or image data.
 
-### Images: transfer learning
+## Checkpoint 5 - face models
 
-A CNN applies small learned filters across pixels, then stacks nonlinear layers
-to represent patterns. Training many filters from scratch with 1,684 images can
-overfit. FaceNet already converts faces into a 512-number embedding `e`; we can
-freeze it and train only:
+Train a deliberately small CNN first. Convolution filters slide across pixels to
+learn local patterns. With only 1,684 training images, a large CNN can memorise
+faces. Use a fixed image size, mild augmentation, and validation learning curves.
+
+Then use frozen FaceNet embeddings. FaceNet maps a face to a 512-number vector
+`e`; train only a small classification head:
 
 ```text
-p = sigmoid(w^T e + b)
+p = sigmoid(w dot e + b)
 ```
 
-Comparing it with a small scratch CNN tests whether face-specific pretraining
-provides useful transferable representation.
+FaceNet is a sensible comparison because its pretraining data are faces. A generic
+ImageNet ResNet is another valid benchmark, but its pretraining domain is weaker.
 
-## 5. Next lesson
+## Checkpoint 6 - honest final evaluation
 
-We first adapt and run `starter_notebook.py`, then execute the EDA notebook. Do
-not create the MLP until you can explain the split, standardisation, and ROC-AUC.
+Maintain an experiment table: features, preprocessing, architecture,
+hyperparameters, best validation AUC, epoch selected, and notes. Choose models on
+validation AUC, run each chosen model on test exactly once, and report both scores
+and behaviour: learning curves, failure cases, and overfitting evidence.
+
+## Next action
+
+Do only Checkpoint 1: make the path edit in `notebooks/starter_notebook.py`, run
+the script, and send its exact output. We will interpret it together before any
+new model is created.
