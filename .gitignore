@@ -1,0 +1,5 @@
+# The supplied data include thousands of images and should not be committed.
+data/
+outputs/
+.ipynb_checkpoints/
+__pycache__/
