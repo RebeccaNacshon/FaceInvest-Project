@@ -1,0 +1,20 @@
+# Core data work and visualisation
+pandas
+numpy
+matplotlib
+seaborn
+pillow
+openpyxl
+
+# Machine learning and notebooks
+scikit-learn
+jupyter
+
+# Deep learning (Task 1 and Task 3)
+torch
+torchvision
+tqdm
+
+# Optional: Task 3b pretrained FaceNet and Task 2 BERT
+facenet-pytorch
+transformers
