@@ -1,5 +1,5 @@
-# The supplied data include thousands of images and should not be committed.
-data/
+# The course data are deliberately versioned so this repository is reproducible.
+# Do not add generated model checkpoints or experiment output here.
 outputs/
 .ipynb_checkpoints/
 __pycache__/
