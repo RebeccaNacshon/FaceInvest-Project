@@ -284,7 +284,7 @@ Kickstarter success is **imbalanced**: ~40% succeed, ~60% fail.
 conda activate AI10
 
 # 2. Navigate to project directory
-cd /Users/rebeccanacshonov/anaconda_projects/AI10/AI/faceinvest
+cd faceinvest
 
 # 3. Train the model (first time only)
 python train_model.py
