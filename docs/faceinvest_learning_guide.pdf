@@ -247,7 +247,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 13 0 R /F2 14 0 R /F3 15 0 R >> >> /Contents 8 0 R >>
 endobj
 8 0 obj
-<< /Length 2700 >>
+<< /Length 2715 >>
 stream
 BT
 /F1 9 Tf
@@ -310,7 +310,7 @@ BT
 0 -14 Td
 0 -8 Td
 /F3 8.5 Tf
-(python notebooks/starter_notebook.py) Tj
+(python notebooks/01_logistic_regression_baseline.py) Tj
 0 -12 Td
 0 -8 Td
 /F1 9.5 Tf
@@ -368,7 +368,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 13 0 R /F2 14 0 R /F3 15 0 R >> >> /Contents 10 0 R >>
 endobj
 10 0 obj
-<< /Length 2493 >>
+<< /Length 2575 >>
 stream
 BT
 /F1 9 Tf
@@ -392,8 +392,24 @@ BT
 0 -14 Td
 0 -8 Td
 /F2 14 Tf
-(Checkpoint 3 - tabular MLP) Tj
+(Checkpoint 3 - MLP Classifier on tabular data) Tj
 0 -21 Td
+0 -8 Td
+/F1 9.5 Tf
+(The model used here is an **MLP Classifier \(Multi-Layer Perceptron\)**, a small) Tj
+0 -14 Td
+/F1 9.5 Tf
+(feed-forward neural network. `Tabular` describes the spreadsheet-like inputs;) Tj
+0 -14 Td
+/F1 9.5 Tf
+(`MLP` is the neural-network architecture. It is not a CNN, RNN, or LSTM, and it) Tj
+0 -14 Td
+/F1 9.5 Tf
+(is not the same thing as AUC:) Tj
+0 -14 Td
+/F1 9.5 Tf
+(ROC-AUC is the metric used to evaluate the model.) Tj
+0 -14 Td
 0 -8 Td
 /F2 11 Tf
 (Why an MLP) Tj
@@ -464,6 +480,30 @@ BT
 (Checkpoint 4 - text model) Tj
 0 -21 Td
 0 -8 Td
+/F1 8 Tf
+(FaceInvest incremental tutorial | Page 4) Tj
+ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 13 0 R /F2 14 0 R /F3 15 0 R >> >> /Contents 12 0 R >>
+endobj
+12 0 obj
+<< /Length 2705 >>
+stream
+BT
+/F1 9 Tf
+48 798 Td
+/F1 9.5 Tf
+(The text representation method is **TF-IDF** \(term frequency-inverse document) Tj
+0 -14 Td
+/F1 9.5 Tf
+(frequency\). TF-IDF is not itself a neural network; it converts words into) Tj
+0 -14 Td
+/F1 9.5 Tf
+(numeric features that a classifier can use.) Tj
+0 -14 Td
+0 -8 Td
 /F1 9.5 Tf
 (Start with TF-IDF plus a small classifier. It is fast, interpretable, and suitable) Tj
 0 -14 Td
@@ -478,20 +518,6 @@ BT
 (tfidf\(term, document\) = term_frequency * log\(N / document_frequency\)) Tj
 0 -12 Td
 0 -8 Td
-/F1 8 Tf
-(FaceInvest incremental tutorial | Page 4) Tj
-ET
-endstream
-endobj
-11 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 13 0 R /F2 14 0 R /F3 15 0 R >> >> /Contents 12 0 R >>
-endobj
-12 0 obj
-<< /Length 2038 >>
-stream
-BT
-/F1 9 Tf
-48 798 Td
 /F1 9.5 Tf
 (DistilBERT can understand word order and context, but may overfit this small) Tj
 0 -14 Td
@@ -556,7 +582,7 @@ BT
 0 -21 Td
 0 -8 Td
 /F1 9.5 Tf
-(Do only Checkpoint 1: make the path edit in `notebooks/starter_notebook.py`, run) Tj
+(Do only Checkpoint 1: run `notebooks/01_logistic_regression_baseline.py`, run) Tj
 0 -14 Td
 /F1 9.5 Tf
 (the script, and send its exact output. We will interpret it together before any) Tj
@@ -589,15 +615,15 @@ xref
 0000002836 00000 n 
 0000005503 00000 n 
 0000005652 00000 n 
-0000008404 00000 n 
-0000008554 00000 n 
-0000011100 00000 n 
-0000011251 00000 n 
-0000013342 00000 n 
-0000013413 00000 n 
-0000013489 00000 n 
+0000008419 00000 n 
+0000008569 00000 n 
+0000011197 00000 n 
+0000011348 00000 n 
+0000014106 00000 n 
+0000014177 00000 n 
+0000014253 00000 n 
 trailer
 << /Size 16 /Root 1 0 R >>
 startxref
-13558
+14322
 %%EOF

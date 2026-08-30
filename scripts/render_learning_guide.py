@@ -1,6 +1,7 @@
 """Render the Markdown tutorial as a simple, readable PDF without extra packages."""
 
 from pathlib import Path
+import argparse
 import textwrap
 
 
@@ -96,5 +97,10 @@ def write_pdf(source: Path, destination: Path) -> None:
     destination.write_bytes(output)
 
 
-write_pdf(SOURCE, DESTINATION)
-print(f"Created {DESTINATION}")
+parser = argparse.ArgumentParser(description="Render a FaceInvest Markdown guide as a PDF.")
+parser.add_argument("source", nargs="?", type=Path, default=SOURCE)
+parser.add_argument("destination", nargs="?", type=Path, default=DESTINATION)
+args = parser.parse_args()
+
+write_pdf(args.source, args.destination)
+print(f"Created {args.destination}")

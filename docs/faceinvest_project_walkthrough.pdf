@@ -1,0 +1,826 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 5 0 R 7 0 R 9 0 R 11 0 R 13 0 R 15 0 R] /Count 7 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 17 0 R /F2 18 0 R /F3 19 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 3155 >>
+stream
+BT
+/F1 9 Tf
+48 798 Td
+/F2 20 Tf
+(FaceInvest: Models, Results, and How the Project) Tj
+0 -28 Td
+/F2 20 Tf
+(Works) Tj
+0 -28 Td
+0 -8 Td
+/F2 14 Tf
+(What exists now) Tj
+0 -21 Td
+0 -8 Td
+/F1 9.5 Tf
+(FaceInvest asks whether information available before a Kickstarter campaign ends) Tj
+0 -14 Td
+/F1 9.5 Tf
+(can rank projects by their chance of success. The target is `is_successful`, and) Tj
+0 -14 Td
+/F1 9.5 Tf
+(the main metric is ROC-AUC. The project uses a fixed train/validation/test split) Tj
+0 -14 Td
+/F1 9.5 Tf
+(so that model comparisons are fair.) Tj
+0 -14 Td
+0 -8 Td
+/F1 9.5 Tf
+(The project now has three model experiments and one user interface:) Tj
+0 -14 Td
+0 -8 Td
+/F1 9.5 Tf
+(- `notebooks/01_logistic_regression_baseline.py` is the baseline script. It) Tj
+0 -14 Td
+/F1 9.5 Tf
+(loads the table, selects seven numeric features, standardises them, trains) Tj
+0 -14 Td
+/F1 9.5 Tf
+(logistic regression, and prints validation and test AUC.) Tj
+0 -14 Td
+/F1 9.5 Tf
+(- `notebooks/01_data_setup_and_eda.ipynb` is the data investigation) Tj
+0 -14 Td
+/F1 9.5 Tf
+(notebook. It checks columns, target leakage, split sizes, missing values,) Tj
+0 -14 Td
+/F1 9.5 Tf
+(categories, class balance, and face-image matching. It intentionally does) Tj
+0 -14 Td
+/F1 9.5 Tf
+(not train a model.) Tj
+0 -14 Td
+/F1 9.5 Tf
+(- `notebooks/02_mlp_classifier.ipynb` trains the selected MLP Classifier) Tj
+0 -14 Td
+/F1 9.5 Tf
+(neural network on structured columns and categories.) Tj
+0 -14 Td
+/F1 9.5 Tf
+(- `notebooks/03_tfidf_image_multimodal_mlp.ipynb` combines structured data,) Tj
+0 -14 Td
+/F1 9.5 Tf
+(the real title and description, and real face-image pixels.) Tj
+0 -14 Td
+/F1 9.5 Tf
+(- `app.py` provides a Streamlit form for entering a project and uploading an) Tj
+0 -14 Td
+/F1 9.5 Tf
+(image.) Tj
+0 -14 Td
+0 -8 Td
+/F2 14 Tf
+(The short conclusion) Tj
+0 -21 Td
+0 -8 Td
+/F1 9.5 Tf
+(The **MLP Classifier is the best verified model in this repository** because it) Tj
+0 -14 Td
+/F1 9.5 Tf
+(has the highest validation AUC. It is a feed-forward neural network that receives) Tj
+0 -14 Td
+/F1 9.5 Tf
+(tabular \(spreadsheet-like\) inputs:) Tj
+0 -14 Td
+0 -8 Td
+/F1 9.5 Tf
+(| Model | Validation AUC | Test AUC | Meaning |) Tj
+0 -14 Td
+/F1 9.5 Tf
+(|---|---:|---:|---|) Tj
+0 -14 Td
+/F1 9.5 Tf
+(| Logistic regression | 0.718 | 0.782 | Strong, simple baseline |) Tj
+0 -14 Td
+/F1 9.5 Tf
+(| MLP Classifier | **0.727** | **0.803** | Best current model |) Tj
+0 -14 Td
+/F1 9.5 Tf
+(| Multimodal MLP | 0.627 | 0.668 | Real-input experiment, not selected |) Tj
+0 -14 Td
+0 -8 Td
+/F1 9.5 Tf
+(The multimodal model uses more information, but it performs worse. This is normal) Tj
+0 -14 Td
+/F1 9.5 Tf
+(in machine learning: raw images and thousands of text features are difficult to) Tj
+0 -14 Td
+/F1 9.5 Tf
+(learn from a small dataset. More inputs do not automatically mean more accurate) Tj
+0 -14 Td
+/F1 9.5 Tf
+(predictions.) Tj
+0 -14 Td
+0 -8 Td
+/F1 9.5 Tf
+(The scores are useful research measurements, not a guarantee for a future) Tj
+0 -14 Td
+/F1 9.5 Tf
+(campaign. The dataset has only 2,406 projects and the face signal raises ethical) Tj
+0 -14 Td
+/F1 8 Tf
+(FaceInvest incremental tutorial | Page 1) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 17 0 R /F2 18 0 R /F3 19 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 2674 >>
+stream
+BT
+/F1 9 Tf
+48 798 Td
+/F1 9.5 Tf
+(and privacy concerns.) Tj
+0 -14 Td
+0 -8 Td
+/F2 14 Tf
+(Conda setup) Tj
+0 -21 Td
+0 -8 Td
+/F1 9.5 Tf
+(Open a terminal and run:) Tj
+0 -14 Td
+0 -8 Td
+/F3 8.5 Tf
+(conda activate AI10) Tj
+0 -12 Td
+/F3 8.5 Tf
+(cd /Users/rebeccanacshonov/anaconda_projects/AI10/AI/faceinvest) Tj
+0 -12 Td
+/F3 8.5 Tf
+(python -m pip install -r requirements.txt) Tj
+0 -12 Td
+0 -8 Td
+/F1 9.5 Tf
+(Use the same `AI10` kernel in VS Code or Jupyter. If the notebook reports that) Tj
+0 -14 Td
+/F1 9.5 Tf
+(`pandas` or another package is missing, the notebook is using a different) Tj
+0 -14 Td
+/F1 9.5 Tf
+(interpreter than the terminal. Select the `AI10` interpreter/kernel, then rerun.) Tj
+0 -14 Td
+0 -8 Td
+/F2 14 Tf
+(Checkpoint 1: run the baseline) Tj
+0 -21 Td
+0 -8 Td
+/F3 8.5 Tf
+(python notebooks/01_logistic_regression_baseline.py) Tj
+0 -12 Td
+0 -8 Td
+/F1 9.5 Tf
+(The script first builds paths relative to its own location. This is why it works) Tj
+0 -14 Td
+/F1 9.5 Tf
+(even when the terminal starts in another directory. It then creates three masks:) Tj
+0 -14 Td
+0 -8 Td
+/F3 8.5 Tf
+(train = df[df["split"] == "train"]) Tj
+0 -12 Td
+/F3 8.5 Tf
+(val = df[df["split"] == "val"]) Tj
+0 -12 Td
+/F3 8.5 Tf
+(test = df[df["split"] == "test"]) Tj
+0 -12 Td
+0 -8 Td
+/F1 9.5 Tf
+(Training data fit the model. Validation data guide model choices. Test data stay) Tj
+0 -14 Td
+/F1 9.5 Tf
+(untouched until the final model is selected. Looking at test AUC repeatedly would) Tj
+0 -14 Td
+/F1 9.5 Tf
+(make it part of training and would produce an over-optimistic result.) Tj
+0 -14 Td
+0 -8 Td
+/F1 9.5 Tf
+(The baseline uses numeric fields such as goal, duration, text length, word count,) Tj
+0 -14 Td
+/F1 9.5 Tf
+(and the supplied gender indicator. `StandardScaler` learns its mean and standard) Tj
+0 -14 Td
+/F1 9.5 Tf
+(deviation from training rows only. Logistic regression then produces a success) Tj
+0 -14 Td
+/F1 9.5 Tf
+(probability, and ROC-AUC evaluates how well those probabilities rank projects.) Tj
+0 -14 Td
+0 -8 Td
+/F1 9.5 Tf
+(Record the printed train, validation, and test counts and the validation AUC.) Tj
+0 -14 Td
+0 -8 Td
+/F2 14 Tf
+(Model 1: logistic-regression baseline) Tj
+0 -21 Td
+0 -8 Td
+/F2 11 Tf
+(Why we use it) Tj
+0 -17 Td
+0 -8 Td
+/F1 9.5 Tf
+(Logistic regression is a simple and interpretable starting point. It gives every) Tj
+0 -14 Td
+/F1 9.5 Tf
+(numeric feature a learned weight and converts the weighted sum into a probability) Tj
+0 -14 Td
+/F1 9.5 Tf
+(with the sigmoid function. It answers an important question: can basic structured) Tj
+0 -14 Td
+/F1 9.5 Tf
+(information predict anything at all?) Tj
+0 -14 Td
+0 -8 Td
+/F1 8 Tf
+(FaceInvest incremental tutorial | Page 2) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 17 0 R /F2 18 0 R /F3 19 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 2826 >>
+stream
+BT
+/F1 9 Tf
+48 798 Td
+/F2 11 Tf
+(What it reads) Tj
+0 -17 Td
+0 -8 Td
+/F1 9.5 Tf
+(The baseline uses seven numeric columns: goal, campaign duration, preparation) Tj
+0 -14 Td
+/F1 9.5 Tf
+(duration, description length, title length, description word count, and the) Tj
+0 -14 Td
+/F1 9.5 Tf
+(supplied gender indicator. It does not read the actual words or image pixels.) Tj
+0 -14 Td
+0 -8 Td
+/F2 11 Tf
+(What happens step by step) Tj
+0 -17 Td
+0 -8 Td
+/F1 9.5 Tf
+(1. `pandas` loads the CSV into a table.) Tj
+0 -14 Td
+/F1 9.5 Tf
+(2. The supplied split column selects training, validation, and test rows.) Tj
+0 -14 Td
+/F1 9.5 Tf
+(3. The selected columns become `X`, and `is_successful` becomes `y`.) Tj
+0 -14 Td
+/F1 9.5 Tf
+(4. `StandardScaler` makes features comparable by subtracting the training mean and) Tj
+0 -14 Td
+/F1 9.5 Tf
+(dividing by the training standard deviation.) Tj
+0 -14 Td
+/F1 9.5 Tf
+(5. `LogisticRegression` learns feature weights from training rows.) Tj
+0 -14 Td
+/F1 9.5 Tf
+(6. `predict_proba` produces a success score for each validation and test project.) Tj
+0 -14 Td
+/F1 9.5 Tf
+(7. ROC-AUC measures how well those scores rank successes above failures.) Tj
+0 -14 Td
+0 -8 Td
+/F2 11 Tf
+(Result) Tj
+0 -17 Td
+0 -8 Td
+/F1 9.5 Tf
+(Validation AUC is `0.718`. This is the benchmark that every more complicated model) Tj
+0 -14 Td
+/F1 9.5 Tf
+(must beat fairly.) Tj
+0 -14 Td
+0 -8 Td
+/F2 14 Tf
+(Model 2: MLP Classifier on tabular data) Tj
+0 -21 Td
+0 -8 Td
+/F2 11 Tf
+(Why we use it) Tj
+0 -17 Td
+0 -8 Td
+/F1 9.5 Tf
+(An MLP, or multi-layer perceptron, is a small feed-forward neural network. The) Tj
+0 -14 Td
+/F1 9.5 Tf
+(model class in the notebook is `MLPClassifier`. ?Tabular? describes the) Tj
+0 -14 Td
+/F1 9.5 Tf
+(spreadsheet-like input data; it is not the architecture name. Unlike logistic) Tj
+0 -14 Td
+/F1 9.5 Tf
+(regression, an MLP can learn non-linear combinations of features. It is not a CNN,) Tj
+0 -14 Td
+/F1 9.5 Tf
+(RNN, or LSTM.) Tj
+0 -14 Td
+0 -8 Td
+/F2 11 Tf
+(What it reads) Tj
+0 -17 Td
+0 -8 Td
+/F1 9.5 Tf
+(It uses numeric columns plus the categories `country` and `category_name`. It) Tj
+0 -14 Td
+/F1 9.5 Tf
+(still does not use the actual description words or image pixels.) Tj
+0 -14 Td
+0 -8 Td
+/F2 11 Tf
+(What happens step by step) Tj
+0 -17 Td
+0 -8 Td
+/F1 9.5 Tf
+(1. Missing numeric values are replaced with training medians.) Tj
+0 -14 Td
+/F1 9.5 Tf
+(2. Categories are converted into one-hot columns such as `country_US`.) Tj
+0 -14 Td
+/F1 9.5 Tf
+(3. The preprocessing recipe is fitted only on training rows and reused for) Tj
+0 -14 Td
+/F1 9.5 Tf
+(validation/test.) Tj
+0 -14 Td
+/F1 9.5 Tf
+(4. The MLP receives the resulting numeric vector.) Tj
+0 -14 Td
+/F1 9.5 Tf
+(5. A linear layer creates hidden values, `ReLU` allows non-linear patterns, and a) Tj
+0 -14 Td
+/F1 8 Tf
+(FaceInvest incremental tutorial | Page 3) Tj
+ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 17 0 R /F2 18 0 R /F3 19 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 2817 >>
+stream
+BT
+/F1 9 Tf
+48 798 Td
+/F1 9.5 Tf
+(final layer creates one raw score.) Tj
+0 -14 Td
+/F1 9.5 Tf
+(6. `BCEWithLogitsLoss` measures error for the yes/no target.) Tj
+0 -14 Td
+/F1 9.5 Tf
+(7. Backpropagation calculates how weights caused the error; Adam updates the) Tj
+0 -14 Td
+/F1 9.5 Tf
+(weights.) Tj
+0 -14 Td
+/F1 9.5 Tf
+(8. After each epoch, validation AUC is measured. Early stopping restores the) Tj
+0 -14 Td
+/F1 9.5 Tf
+(weights with the best validation AUC.) Tj
+0 -14 Td
+0 -8 Td
+/F2 11 Tf
+(Result and decision) Tj
+0 -17 Td
+0 -8 Td
+/F1 9.5 Tf
+(Validation AUC is `0.727` and test AUC is `0.803`. This is the best current) Tj
+0 -14 Td
+/F1 9.5 Tf
+(result, so it is the selected model for the structured-data track. The improvement) Tj
+0 -14 Td
+/F1 9.5 Tf
+(over `0.718` is real in this experiment but modest; it should not be described as) Tj
+0 -14 Td
+/F1 9.5 Tf
+(a highly accurate or production-ready predictor.) Tj
+0 -14 Td
+0 -8 Td
+/F2 14 Tf
+(Why not a CNN yet?) Tj
+0 -21 Td
+0 -8 Td
+/F1 9.5 Tf
+(A CNN, or Convolutional Neural Network, is designed for image data. Its filters) Tj
+0 -14 Td
+/F1 9.5 Tf
+(slide across an image and learn local patterns such as edges, shapes, and textures) Tj
+0 -14 Td
+/F1 9.5 Tf
+(while preserving the arrangement of pixels. The selected MLP never receives image) Tj
+0 -14 Td
+/F1 9.5 Tf
+(pixels, so a CNN would not belong inside that model. The multimodal notebook used) Tj
+0 -14 Td
+/F1 9.5 Tf
+(raw resized pixels as a simple baseline, but that is not a CNN either. A proper) Tj
+0 -14 Td
+/F1 9.5 Tf
+(CNN should be the next image-only experiment, evaluated separately before) Tj
+0 -14 Td
+/F1 9.5 Tf
+(attempting another fusion model.) Tj
+0 -14 Td
+0 -8 Td
+/F2 14 Tf
+(Model 3: multimodal MLP) Tj
+0 -21 Td
+0 -8 Td
+/F2 11 Tf
+(Why we use it) Tj
+0 -17 Td
+0 -8 Td
+/F1 9.5 Tf
+(This experiment tests whether combining different information sources improves) Tj
+0 -14 Td
+/F1 9.5 Tf
+(ranking. It uses the actual title, complete description, and face image together) Tj
+0 -14 Td
+/F1 9.5 Tf
+(with structured data.) Tj
+0 -14 Td
+0 -8 Td
+/F2 11 Tf
+(How text becomes numbers) Tj
+0 -17 Td
+0 -8 Td
+/F1 9.5 Tf
+(The title and description are joined into one document. TF-IDF creates up to 300) Tj
+0 -14 Td
+/F1 9.5 Tf
+(word and two-word features. A word receives a larger value when it is important in) Tj
+0 -14 Td
+/F1 9.5 Tf
+(one document but uncommon across the training documents.) Tj
+0 -14 Td
+0 -8 Td
+/F2 11 Tf
+(How images become numbers) Tj
+0 -17 Td
+0 -8 Td
+/F1 9.5 Tf
+(Each real RGB face image is opened, resized to `32 x 32`, and flattened into) Tj
+0 -14 Td
+/F1 9.5 Tf
+(`3,072` pixel values. Pixel values are divided by `255` so they are between `0`) Tj
+0 -14 Td
+/F1 9.5 Tf
+(and `1`.) Tj
+0 -14 Td
+0 -8 Td
+/F2 11 Tf
+(What happens step by step) Tj
+0 -17 Td
+/F1 8 Tf
+(FaceInvest incremental tutorial | Page 4) Tj
+ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 17 0 R /F2 18 0 R /F3 19 0 R >> >> /Contents 12 0 R >>
+endobj
+12 0 obj
+<< /Length 3110 >>
+stream
+BT
+/F1 9 Tf
+48 798 Td
+0 -8 Td
+/F1 9.5 Tf
+(1. Tabular preprocessing creates 26 numeric/category features.) Tj
+0 -14 Td
+/F1 9.5 Tf
+(2. TF-IDF creates 300 text features from `name` and `blurb`.) Tj
+0 -14 Td
+/F1 9.5 Tf
+(3. Image processing creates 3,072 pixel features from the PNG files.) Tj
+0 -14 Td
+/F1 9.5 Tf
+(4. `numpy.concatenate` joins the three arrays into 3,398 inputs per project.) Tj
+0 -14 Td
+/F1 9.5 Tf
+(5. A larger MLP learns from the combined vector with dropout to reduce) Tj
+0 -14 Td
+/F1 9.5 Tf
+(overfitting.) Tj
+0 -14 Td
+/F1 9.5 Tf
+(6. Validation AUC selects the best epoch.) Tj
+0 -14 Td
+/F1 9.5 Tf
+(7. The held-out test score is calculated once after selection.) Tj
+0 -14 Td
+0 -8 Td
+/F2 11 Tf
+(Result and decision) Tj
+0 -17 Td
+0 -8 Td
+/F1 9.5 Tf
+(Validation AUC is `0.627` and test AUC is `0.668`, both below the tabular MLP. The) Tj
+0 -14 Td
+/F1 9.5 Tf
+(pipeline genuinely reads the real text and images, but this simple fusion approach) Tj
+0 -14 Td
+/F1 9.5 Tf
+(is not the best model. The likely problems are high-dimensional raw pixels,) Tj
+0 -14 Td
+/F1 9.5 Tf
+(limited training data, and a model that does not learn strong separate) Tj
+0 -14 Td
+/F1 9.5 Tf
+(representations for text and images.) Tj
+0 -14 Td
+0 -8 Td
+/F2 14 Tf
+(What prediction means) Tj
+0 -21 Td
+0 -8 Td
+/F1 9.5 Tf
+(The model output is a score between `0` and `1`, displayed as a percentage. For) Tj
+0 -14 Td
+/F1 9.5 Tf
+(example, `46.2%` means the model's estimated score for that project is `0.462`) Tj
+0 -14 Td
+/F1 9.5 Tf
+(under this experiment's learned patterns. It does not mean that exactly 46 out of) Tj
+0 -14 Td
+/F1 9.5 Tf
+(100 similar campaigns will succeed, and it is not a funding recommendation.) Tj
+0 -14 Td
+0 -8 Td
+/F1 9.5 Tf
+(Prediction must use the same preprocessing learned during training. A new project) Tj
+0 -14 Td
+/F1 9.5 Tf
+(supplies its title, complete description, numeric campaign information,) Tj
+0 -14 Td
+/F1 9.5 Tf
+(categories, and image. The title and description go through the saved TF-IDF) Tj
+0 -14 Td
+/F1 9.5 Tf
+(vocabulary; the image is resized and scaled exactly as during training; then all) Tj
+0 -14 Td
+/F1 9.5 Tf
+(arrays are joined before the model produces its score.) Tj
+0 -14 Td
+0 -8 Td
+/F2 14 Tf
+(AUC in plain language) Tj
+0 -21 Td
+0 -8 Td
+/F1 9.5 Tf
+(ROC-AUC asks: if we randomly choose one successful and one unsuccessful project,) Tj
+0 -14 Td
+/F1 9.5 Tf
+(how often does the model give the successful project the higher score?) Tj
+0 -14 Td
+0 -8 Td
+/F1 9.5 Tf
+(- `0.50`: no useful ranking, similar to guessing) Tj
+0 -14 Td
+/F1 9.5 Tf
+(- `0.60-0.70`: weak to moderate ranking) Tj
+0 -14 Td
+/F1 9.5 Tf
+(- `0.70-0.80`: useful ranking in this dataset) Tj
+0 -14 Td
+/F1 9.5 Tf
+(- `1.00`: perfect ranking) Tj
+0 -14 Td
+0 -8 Td
+/F1 9.5 Tf
+(AUC is not the same as accuracy. Accuracy requires a cutoff such as `50%`; AUC) Tj
+0 -14 Td
+/F1 9.5 Tf
+(evaluates ranking across all possible cutoffs. Because this project is about) Tj
+0 -14 Td
+/F1 9.5 Tf
+(ordering projects by estimated likelihood, AUC is the primary metric.) Tj
+0 -14 Td
+0 -8 Td
+/F1 8 Tf
+(FaceInvest incremental tutorial | Page 5) Tj
+ET
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 17 0 R /F2 18 0 R /F3 19 0 R >> >> /Contents 14 0 R >>
+endobj
+14 0 obj
+<< /Length 2797 >>
+stream
+BT
+/F1 9 Tf
+48 798 Td
+/F2 14 Tf
+(User interface) Tj
+0 -21 Td
+0 -8 Td
+/F1 9.5 Tf
+(Run the UI with Conda:) Tj
+0 -14 Td
+0 -8 Td
+/F3 8.5 Tf
+(conda activate AI10) Tj
+0 -12 Td
+/F3 8.5 Tf
+(cd /Users/rebeccanacshonov/anaconda_projects/AI10/AI/faceinvest) Tj
+0 -12 Td
+/F3 8.5 Tf
+(streamlit run app.py) Tj
+0 -12 Td
+0 -8 Td
+/F1 9.5 Tf
+(The browser form accepts a project title, complete description, campaign values,) Tj
+0 -14 Td
+/F1 9.5 Tf
+(category, country, and an uploaded PNG/JPG image. It displays the received image) Tj
+0 -14 Td
+/F1 9.5 Tf
+(and prints the estimated probability. The current UI retrains the simple) Tj
+0 -14 Td
+/F1 9.5 Tf
+(multimodal demo model when its cache is empty; it is a demonstration interface,) Tj
+0 -14 Td
+/F1 9.5 Tf
+(not yet a deployed saved-model service. The tabular MLP remains the best verified) Tj
+0 -14 Td
+/F1 9.5 Tf
+(model in the experiment table.) Tj
+0 -14 Td
+0 -8 Td
+/F2 14 Tf
+(Checkpoint 2: inspect the data) Tj
+0 -21 Td
+0 -8 Td
+/F1 9.5 Tf
+(Open the EDA notebook:) Tj
+0 -14 Td
+0 -8 Td
+/F3 8.5 Tf
+(jupyter notebook notebooks/01_data_setup_and_eda.ipynb) Tj
+0 -12 Td
+0 -8 Td
+/F1 9.5 Tf
+(Run cells from top to bottom. The cells have these jobs:) Tj
+0 -14 Td
+0 -8 Td
+/F1 9.5 Tf
+(1. Import libraries and construct reliable paths.) Tj
+0 -14 Td
+/F1 9.5 Tf
+(2. Load the CSV and inspect rows, columns, and data types.) Tj
+0 -14 Td
+/F1 9.5 Tf
+(3. Define the target and list post-outcome columns that must not become features.) Tj
+0 -14 Td
+/F1 9.5 Tf
+(4. Verify the official 1,684 / 361 / 361 split.) Tj
+0 -14 Td
+/F1 9.5 Tf
+(5. Measure missing values and inspect numeric and categorical fields.) Tj
+0 -14 Td
+/F1 9.5 Tf
+(6. Visualise the target balance.) Tj
+0 -14 Td
+/F1 9.5 Tf
+(7. Confirm every project has a matching PNG and inspect training face crops.) Tj
+0 -14 Td
+0 -8 Td
+/F1 9.5 Tf
+(The notebook should report no missing face images and should show the expected) Tj
+0 -14 Td
+/F1 9.5 Tf
+(split sizes. If an assertion fails, fix that data or environment problem before) Tj
+0 -14 Td
+/F1 9.5 Tf
+(building a model.) Tj
+0 -14 Td
+0 -8 Td
+/F2 14 Tf
+(What comes next) Tj
+0 -21 Td
+0 -8 Td
+/F1 9.5 Tf
+(The next improvements should be separate text-only and image-only experiments. For) Tj
+0 -14 Td
+/F1 9.5 Tf
+(images, use a small CNN or pretrained face embeddings rather than raw pixels. For) Tj
+0 -14 Td
+/F1 9.5 Tf
+(text, compare TF-IDF with a carefully regularized classifier. Save the selected) Tj
+0 -14 Td
+/F1 9.5 Tf
+(model and preprocessing objects so the UI uses a fixed trained model instead of) Tj
+0 -14 Td
+/F1 9.5 Tf
+(retraining in memory.) Tj
+0 -14 Td
+0 -8 Td
+/F1 9.5 Tf
+(Only after model selection should the chosen model be evaluated on the test split) Tj
+0 -14 Td
+/F1 9.5 Tf
+(for the final report.) Tj
+0 -14 Td
+/F1 8 Tf
+(FaceInvest incremental tutorial | Page 6) Tj
+ET
+endstream
+endobj
+15 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 17 0 R /F2 18 0 R /F3 19 0 R >> >> /Contents 16 0 R >>
+endobj
+16 0 obj
+<< /Length 517 >>
+stream
+BT
+/F1 9 Tf
+48 798 Td
+0 -8 Td
+/F2 14 Tf
+(Responsible-use boundary) Tj
+0 -21 Td
+0 -8 Td
+/F1 9.5 Tf
+(This is an educational analysis, not a system for judging people. Face-derived) Tj
+0 -14 Td
+/F1 9.5 Tf
+(signals can reproduce social and historical bias. Do not use the model for hiring,) Tj
+0 -14 Td
+/F1 9.5 Tf
+(funding decisions, or assessment of individuals, and follow the data licence when) Tj
+0 -14 Td
+/F1 9.5 Tf
+(sharing the supplied images.) Tj
+0 -14 Td
+/F1 8 Tf
+(FaceInvest incremental tutorial | Page 7) Tj
+ET
+endstream
+endobj
+17 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+18 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+19 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+xref
+0 20
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000154 00000 n 
+0000000303 00000 n 
+0000003510 00000 n 
+0000003659 00000 n 
+0000006385 00000 n 
+0000006534 00000 n 
+0000009412 00000 n 
+0000009562 00000 n 
+0000012432 00000 n 
+0000012583 00000 n 
+0000015746 00000 n 
+0000015897 00000 n 
+0000018747 00000 n 
+0000018898 00000 n 
+0000019467 00000 n 
+0000019538 00000 n 
+0000019614 00000 n 
+trailer
+<< /Size 20 /Root 1 0 R >>
+startxref
+19683
+%%EOF

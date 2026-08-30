@@ -122,7 +122,7 @@ probability for class 1, which ROC-AUC needs.
 
 Run:
 
-    python notebooks/starter_notebook.py
+    python notebooks/01_logistic_regression_baseline.py
 
 Record split sizes and validation AUC. Initially discuss validation only. Is it
 above 0.50? Is a training score much larger than validation? A large gap suggests
@@ -149,7 +149,13 @@ Open `notebooks/01_data_setup_and_eda.ipynb` and run cells top to bottom.
 Record total rows, split sizes, class proportion, missing columns, rare categories,
 and missing images. These facts determine preprocessing and expose silent bugs.
 
-## Checkpoint 3 - tabular MLP
+## Checkpoint 3 - MLP Classifier on tabular data
+
+The model used here is an **MLP Classifier (Multi-Layer Perceptron)**, a small
+feed-forward neural network. `Tabular` describes the spreadsheet-like inputs;
+`MLP` is the neural-network architecture. It is not a CNN, RNN, or LSTM, and it
+is not the same thing as AUC:
+ROC-AUC is the metric used to evaluate the model.
 
 ### Why an MLP
 
@@ -181,6 +187,10 @@ the required PyTorch learning task. A better score is meaningful only when the
 comparison, data split, and preprocessing are equally fair.
 
 ## Checkpoint 4 - text model
+
+The text representation method is **TF-IDF** (term frequency-inverse document
+frequency). TF-IDF is not itself a neural network; it converts words into
+numeric features that a classifier can use.
 
 Start with TF-IDF plus a small classifier. It is fast, interpretable, and suitable
 for 1,684 training projects. It weights a word highly when common in one document
@@ -219,6 +229,6 @@ and behaviour: learning curves, failure cases, and overfitting evidence.
 
 ## Next action
 
-Do only Checkpoint 1: make the path edit in `notebooks/starter_notebook.py`, run
+Do only Checkpoint 1: run `notebooks/01_logistic_regression_baseline.py`, run
 the script, and send its exact output. We will interpret it together before any
 new model is created.

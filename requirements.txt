@@ -9,6 +9,8 @@ openpyxl
 # Machine learning and notebooks
 scikit-learn
 jupyter
+nbconvert
+streamlit
 
 # Deep learning (Task 1 and Task 3)
 torch

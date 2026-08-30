@@ -1,5 +1,6 @@
 # The course data are deliberately versioned so this repository is reproducible.
 # Do not add generated model checkpoints or experiment output here.
+.DS_Store
 outputs/
 .ipynb_checkpoints/
 __pycache__/

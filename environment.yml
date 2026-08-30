@@ -1,0 +1,21 @@
+name: AI10
+channels:
+  - pytorch
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pandas
+  - numpy
+  - matplotlib
+  - seaborn
+  - pillow
+  - scikit-learn
+  - jupyter
+  - nbconvert
+  - streamlit
+  - pytorch
+  - torchvision
+  - tqdm
+  - pip
+  - pip:
+      - protobuf==3.20.0
