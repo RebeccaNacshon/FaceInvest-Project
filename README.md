@@ -1,512 +1,364 @@
-# 🚀 FaceInvest: Predicting Kickstarter Success with Machine Learning
+# FaceInvest
 
-> **Can pre-launch project signals predict Kickstarter success?**
->
-> FaceInvest is an educational machine learning project that predicts whether a 
-> Technology Kickstarter campaign will reach its funding goal using information 
-> available **before launch**.
+## Predicting Kickstarter Success From Numbers, Text, and Face Images
 
-## 📊 Quick Summary
+FaceInvest is a teaching project for binary classification with three distinct data modalities:
 
-| Aspect | Details |
-|--------|---------|
-| **Best Model** | Tabular MLP (Neural Network) |
-| **Validation AUC** | 0.782 |
-| **Test AUC** | **0.846** ✓ Excellent |
-| **Training Data** | 1,684 real Kickstarter projects |
-| **Features** | 8 numeric + 2 categorical |
-| **Status** | ✅ Complete & Production Ready |
+- campaign metadata such as funding goal, duration, country, and category;
+- project text: the title and short blurb;
+- a cropped creator face image.
 
----
+The aim is not simply to find the largest score. The aim is to build each model carefully, compare the modalities fairly, and explain what the results do and do not mean.
 
-## 🎯 What is FaceInvest?
+## Table of Contents
 
-FaceInvest answers a fundamental question in crowdfunding research:
+- [The Question](#the-question)
+- [Results](#results)
+- [Dataset and Target](#dataset-and-target)
+- [Experimental Rules](#experimental-rules)
+- [Task 1: Tabular MLP](#task-1-tabular-mlp)
+- [Task 2: Text-Only TF-IDF + MLP](#task-2-text-only-tf-idf--mlp)
+- [Task 3: Face-Only Models](#task-3-face-only-models)
+- [Evaluation and Confidence Intervals](#evaluation-and-confidence-intervals)
+- [Build It Yourself](#build-it-yourself)
+- [Use the Demo App](#use-the-demo-app)
+- [Repository Guide](#repository-guide)
+- [Responsible Interpretation](#responsible-interpretation)
 
-> **How much information available before a campaign launches can tell us about its chance of success?**
+## The Question
 
-The project uses **machine learning** to predict project outcomes using:
-- **Structured data**: funding goal, campaign duration, category, country
-- **Text data**: project title and description
-- **Visual data**: creator face images
+For every historical Kickstarter Technology project, we know the campaign information available before its funding outcome is known. We train a model to predict:
 
-By comparing different data types and model architectures, we identify which signals matter most.
-
-### Key Findings
-
-1. **Structured data alone is powerful** - Funding goal, duration, and category are strong predictors
-2. **Tabular MLP outperforms** - Neural networks beat traditional logistic regression (0.846 vs 0.782 test AUC)
-3. **Simple fusion doesn't help** - Raw text + image pixels reduced performance, suggesting better feature engineering is needed
-4. **Data quality matters** - Complete, detailed project information is predictive of success
-
----
-
-## 🧠 Understanding the Best Model: Tabular MLP
-
-### What is a Tabular MLP?
-
-**Tabular MLP** = **Multi-Layer Perceptron trained on structured spreadsheet-like data**
-
-#### Components Explained
-
-```
-Input Features
-    ↓
-[Preprocessing]
-  - Standardize numeric features
-  - One-hot encode categories
-    ↓
-[Hidden Layer: 128 neurons]
-  - Linear transformation: X → W₁·X + b₁
-  - ReLU activation: max(0, output)
-  - Dropout regularization: zero 20% randomly
-    ↓
-[Output Layer: 1 neuron]
-  - Linear transformation: H → W₂·H + b₂
-  - Sigmoid activation: convert to probability [0,1]
-    ↓
-Prediction: P(success)
+```text
+is_successful = 1  -> campaign reached its funding goal
+is_successful = 0  -> campaign did not reach its funding goal
 ```
 
-### Why MLP Instead of Logistic Regression?
+A model returns a score between 0 and 1. A score of `0.70` means that, according to patterns learned from past examples, it estimates a 70% chance of success. It is not a promise, a causal explanation, or financial advice.
 
-| Aspect | Logistic Regression | Tabular MLP |
-|--------|-------------------|------------|
-| **Relationships** | Linear only | Non-linear (complex) |
-| **Accuracy** | Test AUC 0.782 | Test AUC 0.846 (+6.4%) |
-| **Complexity** | Simple, interpretable | Black-box but more powerful |
-| **Interactions** | Limited | Captures feature interactions |
-| **Overfitting Risk** | Low | Mitigated with dropout & L2 |
+## Results
 
----
+Every result below uses the supplied fixed split: 1,684 training projects, 361 validation projects, and 361 held-out test projects. Models were chosen by validation AUC and evaluated once on the test set.
 
-## 🔬 Mathematical Details
+| Task | Input modality | Model | Test AUC | 95% bootstrap CI |
+| --- | --- | --- | ---: | --- |
+| 1 | Numbers and categories | PyTorch MLP | 0.846 | [0.803, 0.889] |
+| 2 | Title and blurb only | TF-IDF + PyTorch MLP | 0.650 | [0.594, 0.704] |
+| 3a | Face crop only | CNN trained from scratch | 0.492 | [0.435, 0.553] |
+| 3b | Face crop only | Frozen VGGFace2 FaceNet + MLP head | 0.618 | [0.563, 0.679] |
 
-### 1. Data Preprocessing
+The campaign metadata is the strongest signal in this dataset. Text carries some predictive signal, while face-only prediction is weak. The face-specific pretrained backbone improves over the scratch CNN, but neither face model approaches the tabular baseline. That conclusion is as valuable as a high score: additional complexity must earn its place through fair evaluation.
 
-#### Numeric Features: StandardScaler
-```
-For each numeric feature x:
-x_scaled = (x - mean(X)) / std(X)
+The machine-readable final results are in `outputs/final_metrics.json`.
 
-Result: Features with mean=0, std=1
-Benefits: Stable gradients during training, fair feature weighting
-```
+## Dataset and Target
 
-**Example**: Funding goal varies from $100 to $1,000,000
-- Log transform first: log₁₀(goal)
-- Then standardize to [-3, 3] range approximately
+The data directory contains one row per Kickstarter Technology project and one matching face crop per project. The `project_id` connects a row to `faces/{project_id}.png`.
 
-#### Categorical Features: One-Hot Encoding
-```
-Original: country="US"
-Encoded: [1, 0, 0, 0, ...] (for US, GB, CA, etc.)
+### Inputs Available Before the Outcome
 
-Original: category="Technology"
-Encoded: [0, 1, 0, ...] (for Product Design, Technology, etc.)
-```
+| Group | Examples |
+| --- | --- |
+| Numeric | `log_usd_goal`, `campaign_duration_days`, `prep_duration_days` |
+| Derived metadata | `blurb_length`, `name_length`, `blurb_word_count`, `image_pixels` |
+| Categorical | `country`, `category_name`, `is_man` |
+| Text | `name`, `blurb` |
+| Image | `faces/{project_id}.png` |
 
-### 2. Forward Pass (Prediction Computation)
+### Target Columns: Never Use as Inputs
 
-Given input features **x** = [x₁, x₂, ..., x₁₀]
+The target is `is_successful`. The other `y_` columns are also outcomes:
 
-**Hidden Layer**:
-```
-h = ReLU(W₁ · x + b₁)
+- `y_pledged_usd`
+- `y_percent_funded`
+- `y_backers_count`
 
-Where:
-- W₁ ∈ ℝ^(10×128): weight matrix
-- b₁ ∈ ℝ^128: bias vector
-- ReLU(z) = max(0, z)
-```
+These fields are known only after a campaign ends. Feeding them to a model would be **data leakage**: the model would effectively be given the answer during training.
 
-The ReLU activation introduces **non-linearity**, allowing the network to learn complex relationships that linear models cannot capture.
+## Experimental Rules
 
-**Dropout** (during training only):
-```
-h_dropout = h ⊙ m, where m ~ Bernoulli(0.8)
+A trustworthy experiment follows four rules.
 
-Randomly zeros 20% of hidden units with probability 0.2
-Effect: Forces multiple independent representations, prevents overfitting
-```
+1. **Use the supplied splits.** Do not shuffle or recreate them.
+2. **Fit learned preprocessing on training data only.** The validation and test sets must use the already-fitted scaler, encoder, or vectorizer.
+3. **Tune on validation, not test.** Early stopping and architecture decisions use validation AUC.
+4. **Use test once.** Test AUC is the final estimate of performance on unseen data.
 
-**Output Layer**:
-```
-z = W₂ · h + b₂
+This is the machine-learning equivalent of keeping an answer key sealed until the exam is finished.
 
-Where:
-- W₂ ∈ ℝ^(128×1): weight matrix
-- b₂ ∈ ℝ: scalar bias
+## Task 1: Tabular MLP
+
+Task 1 uses features that are neither the complete text nor raw image pixels:
+
+```text
+log_usd_goal, campaign_duration_days, prep_duration_days,
+blurb_length, name_length, blurb_word_count, image_pixels,
+is_man, country, category_name
 ```
 
-**Probability Transformation**:
-```
-P(success) = σ(z) = 1 / (1 + e^(-z))
+The length and pixel-area fields are derived metadata. They are allowed in this task, but they are not used in the text-only or face-only tasks.
 
-Range: [0, 1] (valid probability)
-σ(0) = 0.5, σ(∞) = 1, σ(-∞) = 0
-```
+### Step 1: Prepare the Features
 
-### 3. Loss Function: Binary Cross-Entropy
+Numeric columns can have different scales. Funding values may be thousands while duration is measured in days. Standardization makes each numeric feature comparable:
 
-```
-Loss = -1/N · Σ[y_i · log(ŷ_i) + (1-y_i) · log(1-ŷ_i)]
+$$
+x_{scaled} = \frac{x - \mu_{train}}{\sigma_{train}}
+$$
 
-Where:
-- y_i ∈ {0, 1}: true label
-- ŷ_i ∈ [0, 1]: predicted probability
-- N: batch size
+Here $\mu_{train}$ and $\sigma_{train}$ are calculated from the training split only. Categories such as `country` are converted to one-hot values:
+
+```text
+country = US  -> [1, 0]
+country = GB  -> [0, 1]
 ```
 
-**Intuition**:
-- If y=1 (success), minimize -log(ŷ) → maximize ŷ
-- If y=0 (failure), minimize -log(1-ŷ) → minimize ŷ
-- Heavily penalizes confident wrong predictions
+The project implements this with `ColumnTransformer`, `SimpleImputer`, `StandardScaler`, and `OneHotEncoder` in `train_model.py`.
 
-### 4. Optimization: Adam with Weight Decay
+### Step 2: Define the MLP
 
-```
-Update rule:
-θ_t+1 = θ_t - α · m̂_t / (√(v̂_t) + ε) - λ·θ_t
+An MLP, or multi-layer perceptron, is a sequence of learned matrix operations. The first layer calculates:
 
-Components:
-- α = 1e-3: learning rate
-- m̂_t: exponential moving average of gradients (momentum)
-- v̂_t: exponential moving average of gradient squares (adaptive rate)
-- λ = 1e-4: L2 regularization (weight decay)
-```
+$$
+z_1 = W_1x + b_1
+$$
 
-**Why Adam?**
-- Adaptive learning rates per parameter
-- Momentum accelerates convergence
-- Weight decay prevents overfitting
+Then ReLU adds non-linearity:
 
-### 5. Training Algorithm
+$$
+ReLU(z) = max(0, z)
+$$
 
-```
-procedure TRAIN_MLP(X_train, y_train, X_val, y_val):
-    best_val_auc ← 0
-    patience ← 30
-    epochs_no_improve ← 0
-    
-    for epoch = 1 to max_epochs:
-        // Training phase
-        for batch in train_batches:
-            ŷ = forward(batch.X)
-            loss = binary_crossentropy(batch.y, ŷ)
-            gradients = backward(loss)
-            θ ← update(θ, gradients)
-        
-        // Validation phase
-        ŷ_val = forward(X_val)
-        val_auc = compute_auc(y_val, ŷ_val)
-        
-        if val_auc > best_val_auc:
-            best_val_auc ← val_auc
-            save_model(θ)
-            epochs_no_improve ← 0
-        else:
-            epochs_no_improve ← epochs_no_improve + 1
-        
-        if epochs_no_improve ≥ patience:
-            break  // Early stopping
-    
-    return best_model
+The final layer produces one logit $z$. Sigmoid maps it to a probability-like value:
+
+$$
+\hat{p} = sigmoid(z) = \frac{1}{1 + e^{-z}}
+$$
+
+In Python, the essential model is:
+
+```python
+class TabularMLP(nn.Module):
+    def __init__(self, input_size):
+        super().__init__()
+        self.network = nn.Sequential(
+            nn.Linear(input_size, 128),
+            nn.ReLU(),
+            nn.Dropout(0.2),
+            nn.Linear(128, 1),
+        )
+
+    def forward(self, features):
+        return self.network(features).squeeze(1)
 ```
 
----
+`Dropout(0.2)` randomly disables 20% of hidden activations during training. This discourages the network from memorizing individual rows.
 
-## 📊 Features: What the Model Learns From
+### Step 3: Train With Binary Cross Entropy
 
-### Numeric Features (Standardized)
+`BCEWithLogitsLoss` compares raw logits with binary targets. For one example:
 
-| Feature | Range | Interpretation |
-|---------|-------|-----------------|
-| `log_usd_goal` | 2-5 | Log₁₀ of funding goal in USD |
-| `campaign_duration_days` | 1-60 | How long campaign runs |
-| `prep_duration_days` | 0-365 | Time spent preparing before launch |
-| `blurb_length` | 0-1000 | Character count in description |
-| `name_length` | 0-200 | Character count in title |
-| `blurb_word_count` | 0-200 | Word count in description |
-| `image_pixels` | 0-100K | Resolution of creator image |
-| `is_man` | 0 or 1 | Creator gender (1=male, 0=female) |
+$$
+L = -[y\log(\hat{p}) + (1-y)\log(1-\hat{p})]
+$$
 
-### Categorical Features (One-Hot Encoded)
+Adam uses gradients of this loss to update each weight. The training loop repeats: load a batch, predict, calculate loss, backpropagate, and update weights. The best validation-AUC checkpoint is saved.
 
-| Feature | Examples |
-|---------|----------|
-| `country` | "US", "GB", "CA", "AU", "DE", "FR", "JP" |
-| `category_name` | "Product Design", "Technology", "Hardware", "Software" |
-
----
-
-## 📈 Model Performance Metrics
-
-### ROC-AUC Score Explained
-
-**ROC-AUC** (Receiver Operating Characteristic - Area Under Curve) measures how well the model **ranks** projects:
-
-```
-AUC Score    Interpretation
-0.50         Random guessing (baseline)
-0.60-0.70    Fair discrimination
-0.70-0.80    Good discrimination ✓
-0.80-0.90    Excellent discrimination ✓✓
-0.90-1.00    Outstanding discrimination ✓✓✓
-1.00         Perfect predictions (impossible in practice)
-```
-
-**Our Model: 0.846 test AUC = Excellent**
-
-### Performance Comparison
-
-| Model | Validation AUC | Test AUC | Improvement |
-|-------|---------------|----------|------------|
-| Logistic Regression | 0.718 | 0.782 | Baseline |
-| **Tabular MLP (Selected)** | **0.782** | **0.846** | +8.2% |
-| Multimodal MLP | 0.627 | 0.668 | -12.0% |
-
-### Why AUC > Accuracy?
-
-Kickstarter success is **imbalanced**: ~40% succeed, ~60% fail.
-
-- **Accuracy**: Simple but misleading for imbalanced data
-- **AUC**: Robust measure of ranking quality (can you distinguish winners from losers?)
-
----
-
-## 🚀 Using the Interactive App
-
-### Running the Application
+Run it with:
 
 ```bash
-# 1. Activate environment
-conda activate AI10
-
-# 2. Navigate to project directory
-cd faceinvest
-
-# 3. Train the model (first time only)
 python train_model.py
-
-# 4. Launch the Streamlit app
-streamlit run app.py
 ```
 
-The app will open at `http://localhost:8501`
+## Task 2: Text-Only TF-IDF + MLP
 
-### Features
+Task 2 sees only the project title and blurb. No campaign numbers, category, gender, or face image are provided to it.
 
-#### 🎯 Predict Tab
-- Enter project details: title, description, funding goal, duration, country
-- Get real-time prediction with success probability
-- View confidence gauge and detailed interpretation
-- Predictions automatically saved for history
+### TF-IDF: Turning Words Into Numbers
 
-#### 📚 About Model Tab
-- Project overview and research question
-- Detailed explanation of MLP architecture
-- Mathematical foundations (with equations)
-- Feature descriptions
-- Why this model works
+First we combine text:
 
-#### 📈 Model Performance Tab
-- Key metrics summary
-- ROC-AUC explanation
-- Training hyperparameters
-- Feature importance insights
-
-#### 💾 Predictions History Tab
-- View all previous predictions with timestamps
-- See project details and success probabilities
-- Export predictions as CSV
-
----
-
-## 📁 Repository Structure
-
-```
-faceinvest/
-├── app.py                              # Main Streamlit application
-├── train_model.py                      # Script to train and save model
-├── README.md                           # This file
-├── environment.yml                     # Conda environment specification
-├── requirements.txt                    # Python dependencies
-│
-├── data/raw/AI Eng/
-│   ├── projects_technology.csv         # Complete dataset
-│   ├── faces/                          # Creator face images (PNG)
-│   └── splits/
-│       ├── train.csv                   # Training split indices
-│       ├── val.csv                     # Validation split indices
-│       └── test.csv                    # Test split indices
-│
-├── models/                             # Trained models (generated)
-│   ├── best_tabular_mlp.pth           # Neural network weights
-│   ├── preprocessor.pkl                # Feature preprocessing pipeline
-│   └── metadata.pkl                    # Model metadata & metrics
-│
-├── outputs/                            # Generated outputs
-│   └── predictions.json                # Historical predictions
-│
-├── notebooks/
-│   ├── 01_data_setup_and_eda.ipynb    # Data exploration
-│   ├── 01_logistic_regression_baseline.py # Baseline model
-│   ├── 02_mlp_classifier.ipynb        # MLP (selected model)
-│   ├── 02_tabular_mlp_neural_network.ipynb
-│   ├── 03_tfidf_image_multimodal_mlp.ipynb # Multimodal experiment
-│   └── 04_cnn_face_image_classifier.ipynb  # CNN experiment
-│
-├── docs/
-│   ├── faceinvest_learning_guide.md
-│   └── faceinvest_project_walkthrough.md
-│
-└── scripts/
-    └── render_learning_guide.py       # Documentation helper
+```python
+text = name + " " + blurb
 ```
 
----
+TF-IDF assigns each vocabulary word a numeric weight. Its two components are:
 
-## 🔧 Installation & Setup
+$$
+TFIDF(t, d) = TF(t, d) \times IDF(t)
+$$
 
-### Requirements
-- Python 3.8+
-- PyTorch
-- Scikit-learn
-- Streamlit
-- Pandas, NumPy
+- **Term frequency** $TF(t, d)$: how often term $t$ occurs in document $d$.
+- **Inverse document frequency** $IDF(t)$: larger for words that are rare across documents and therefore more distinctive.
 
-### Installation
+Words like "the" appear everywhere and have low IDF. More distinctive campaign terms can receive higher weight. The vectorizer learns up to 300 word and two-word-phrase features from the training split only.
+
+### Text MLP
+
+Each 300-value TF-IDF vector is passed to a small MLP:
+
+```python
+self.network = nn.Sequential(
+    nn.Linear(300, 128),
+    nn.ReLU(),
+    nn.Dropout(0.3),
+    nn.Linear(128, 1),
+)
+```
+
+This is a valid text-only route because the assignment permits TF-IDF plus an MLP. It also establishes a useful baseline before attempting more complex LSTM or BERT approaches.
+
+Run it with:
 
 ```bash
-# Create environment from file
+python train_text_model.py
+```
+
+## Task 3: Face-Only Models
+
+Task 3 answers a narrow question: how well can face crops alone rank campaign outcomes? Both models receive only image tensors and labels. They never receive goal, country, category, or project text.
+
+### Shared Image Preparation
+
+Every face crop is converted to RGB, resized, converted to `float32`, and normalized. A PyTorch image tensor has shape:
+
+```text
+(batch_size, channels, height, width)
+```
+
+For a 64 by 64 RGB image, one example has shape `(3, 64, 64)`.
+
+### Task 3a: CNN From Scratch
+
+A convolutional neural network learns local visual patterns using small filters. At one position, a convolution calculates a weighted sum of nearby pixels:
+
+$$
+output(i, j) = \sum_{u,v,c} kernel(u,v,c) \cdot image(i+u,j+v,c)
+$$
+
+The scratch CNN has three convolution blocks. Each convolution learns filters, ReLU keeps useful positive activations, and max pooling reduces spatial size. Global average pooling converts the final feature maps into a fixed 64-value vector. A linear layer turns that vector into a logit.
+
+All weights start randomly. With 1,684 training images, this is difficult: a CNN must learn edges, shapes, and useful higher-level patterns from relatively little data. The weak result is evidence of that limitation, not a failed experiment.
+
+### Task 3b: Frozen Pretrained FaceNet
+
+Transfer learning starts from a model trained on a large, related dataset. The project uses `InceptionResnetV1(pretrained="vggface2")` from `facenet-pytorch`.
+
+FaceNet is appropriate because VGGFace2 contains face images, like this assignment's face-crop input. It produces a 512-value embedding:
+
+```text
+160 x 160 normalized face crop -> frozen FaceNet -> 512-value embedding -> MLP head -> logit
+```
+
+FaceNet’s weights are frozen. Only this assignment’s small MLP head is trained. This isolates the value of pretrained face representations and avoids trying to fine-tune 27.9 million parameters on a small dataset.
+
+Run both face experiments with:
+
+```bash
+python train_face_models.py
+```
+
+## Evaluation and Confidence Intervals
+
+### ROC-AUC
+
+ROC-AUC measures whether a model tends to give a successful project a larger score than an unsuccessful one. It can be interpreted as:
+
+$$
+AUC = P(score(successful) > score(unsuccessful))
+$$
+
+An AUC of `0.50` is random ranking. AUC is preferable to only reporting accuracy because it evaluates ranking across all thresholds.
+
+### Bootstrap 95% Confidence Interval
+
+A test set is a sample, so its AUC has uncertainty. The project estimates a 95% confidence interval by repeatedly sampling the test predictions with replacement, recomputing AUC, and taking the 2.5th and 97.5th percentiles.
+
+```python
+for _ in range(1000):
+    indices = rng.integers(0, len(labels), len(labels))
+    aucs.append(roc_auc_score(labels[indices], scores[indices]))
+low, high = np.percentile(aucs, [2.5, 97.5])
+```
+
+Overlapping intervals do not prove two models are equal, but they are a useful warning against overstating small differences.
+
+## Build It Yourself
+
+### 1. Create the Environment
+
+```bash
 conda env create -f environment.yml
-
-# Activate environment
 conda activate AI10
-
-# If you need to update existing environment
-conda env update -n AI10 -f environment.yml --prune
-
-# First time: Train the model
-python train_model.py
-
-# Run the app
-streamlit run app.py
 ```
 
----
+The project uses PyTorch, scikit-learn, Pillow, Streamlit, and `facenet-pytorch`.
 
-## 📊 Data Discipline & Methodology
+### 2. Train Every Required Model
 
-### No Target Leakage
-✓ Train/validation/test splits are **never reshuffled**
-✓ Preprocessing fit on **training data only**, applied to validation/test
-✓ Target column (`is_successful`) never used as a feature
-✓ Post-campaign columns excluded (pledged amount, backer count, etc.)
+Run the scripts in this order:
 
-### Honest Evaluation
-✓ Model selection based on **validation AUC**
-✓ Test AUC computed **once** on held-out test set
-✓ Follows proper machine learning workflow
+```bash
+python train_model.py
+python train_text_model.py
+python train_face_models.py
+```
 
-### Reproducibility
-✓ Fixed random seeds (SEED=42)
-✓ Saved preprocessing objects
-✓ Complete model state saved
-✓ All hyperparameters documented
+Each script:
 
----
+1. loads the supplied fixed splits;
+2. fits preprocessing on training data only;
+3. trains using PyTorch `Dataset`/`DataLoader` batches;
+4. selects the checkpoint with the best validation AUC;
+5. evaluates the selected checkpoint on test once;
+6. writes final AUC and bootstrap confidence interval to `outputs/final_metrics.json`.
 
-## 🎓 Learning Outcomes
+### 3. Inspect the Final Metrics
 
-By studying FaceInvest, you'll understand:
+```bash
+cat outputs/final_metrics.json
+```
 
-1. **Machine Learning Fundamentals**
-   - Supervised classification
-   - Train/validation/test workflow
-   - Data preprocessing and normalization
-   - Early stopping and regularization
+### 4. Read the Notebooks
 
-2. **Neural Networks**
-   - Multi-layer perceptron architecture
-   - Forward and backward propagation
-   - Activation functions (ReLU, Sigmoid)
-   - Dropout regularization
+Use the notebooks as a guided path:
 
-3. **Optimization**
-   - Gradient descent and variants (Adam)
-   - Learning rates and weight decay
-   - Loss functions (binary cross-entropy)
+1. `01_data_setup_and_eda.ipynb`: understand rows, columns, labels, and splits.
+2. `01_logistic_regression_baseline.py`: see a simple non-neural baseline.
+3. `02_mlp_classifier.ipynb`: understand the tabular MLP.
+4. `03_tfidf_image_multimodal_mlp.ipynb`: historical exploration only; it is not part of the required submitted pipeline.
+5. `04_cnn_face_image_classifier.ipynb`: explore CNN image processing.
 
-4. **Evaluation Metrics**
-   - ROC curves and AUC
-   - Why accuracy isn't always best
-   - Interpreting model performance
+## Use the Demo App
 
-5. **Real-world Data Science**
-   - Handling imbalanced datasets
-   - Preventing data leakage
-   - Production-ready model deployment
-   - Iterative model improvement
+The Streamlit interface deliberately demonstrates **Task 1 only**:
 
----
-
-## 📚 Additional Resources
-
-### Notebooks (Run in Order)
-1. `01_data_setup_and_eda.ipynb` - Explore the data
-2. `01_logistic_regression_baseline.py` - Baseline model
-3. `02_mlp_classifier.ipynb` - Selected model (recommended)
-4. `03_tfidf_image_multimodal_mlp.ipynb` - Text + image experiment
-5. `04_cnn_face_image_classifier.ipynb` - CNN experiment
-
-### Documentation
-- `docs/faceinvest_learning_guide.md` - Detailed learning material
-- `docs/faceinvest_project_walkthrough.md` - Beginner guide
-
-### External Resources
-- [ROC-AUC Explanation](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.roc_auc_score.html)
-- [PyTorch Documentation](https://pytorch.org/docs/stable/index.html)
-- [Scikit-learn Preprocessing](https://scikit-learn.org/stable/modules/preprocessing.html)
-
----
-
-## 🤝 Contributing & Questions
-
-Questions or suggestions? The notebooks contain detailed explanations and comments.
-
-Key areas for improvement:
-- [ ] Better text feature engineering (TF-IDF alternatives)
-- [ ] Image embedding models (face recognition vs raw pixels)
-- [ ] Attention mechanisms for feature importance
-- [ ] Calibration methods for probability estimates
-- [ ] Ensemble methods combining multiple models
-
----
-
-## 📝 License & Attribution
-
-Dataset sourced from public Kickstarter records.
-Model architecture based on PyTorch best practices.
-Educational project for machine learning demonstration.
-
----
-
-## ✨ Summary
-
-**FaceInvest** demonstrates that machine learning can extract meaningful signals from project metadata to predict crowdfunding success. The **Tabular MLP** achieves excellent discrimination (0.846 test AUC) using only pre-launch information, outperforming traditional logistic regression and validating the power of neural networks for structured data.
-
-The interactive app makes these predictions accessible and educational, helping users understand both the model's capabilities and the underlying machine learning principles.
-
-**Ready to predict your project's success? Launch the app with:**
 ```bash
 streamlit run app.py
 ```
 
-## Responsible use
+It requests the same numeric and categorical values used by the tabular MLP and returns its predicted probability. It does not accept text or images because Tasks 2 and 3 must remain independent for a fair comparison.
 
-This is an educational analysis, not a funding, hiring, or individual-assessment
-system. Face-derived signals can reproduce historical and social bias. Do not use
-the model to judge people, and follow the course/data licence before sharing the
-supplied images publicly.
+## Repository Guide
+
+```text
+faceinvest/
+├── app.py                    # Task 1 tabular-model demonstration
+├── train_model.py            # Task 1: tabular MLP
+├── train_text_model.py       # Task 2: TF-IDF + MLP
+├── train_face_models.py      # Task 3a/3b: scratch CNN and FaceNet
+├── outputs/
+│   └── final_metrics.json    # Final AUCs and bootstrap intervals
+├── models/                   # Saved checkpoints and preprocessors
+├── data/raw/AI Eng/
+│   ├── projects_technology.csv
+│   ├── faces/
+│   └── splits/
+├── notebooks/                # Learning notebooks
+├── requirements.txt
+└── environment.yml
+```
+
+## Responsible Interpretation
+
+This project studies associations in one historical dataset. It cannot tell whether a person deserves funding, whether a project is good, or why a campaign succeeds. Face-only models are especially limited and may reflect dataset and social biases. Do not use predictions for funding decisions, employment, screening people, or claims about a person’s character, ability, or identity.

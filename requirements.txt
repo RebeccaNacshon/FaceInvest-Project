@@ -17,6 +17,5 @@ torch
 torchvision
 tqdm
 
-# Optional: Task 3b pretrained FaceNet and Task 2 BERT
+# Pretrained face backbone for Task 3b
 facenet-pytorch
-transformers

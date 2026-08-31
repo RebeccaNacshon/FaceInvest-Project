@@ -1,10 +1,6 @@
-"""
-Train and save the best FaceInvest model: Tabular MLP.
+"""Task 1: train the required tabular-only PyTorch MLP baseline."""
 
-This script trains the selected Tabular MLP model on structured project data,
-saves the trained model and preprocessing objects for reproducible prediction.
-"""
-
+import json
 import pickle
 from pathlib import Path
 
@@ -26,6 +22,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 DATA_DIR = PROJECT_ROOT / "data" / "raw" / "AI Eng"
 MODELS_DIR = PROJECT_ROOT / "models"
 MODELS_DIR.mkdir(exist_ok=True)
+OUTPUT_PATH = PROJECT_ROOT / "outputs" / "final_metrics.json"
 
 CSV_PATH = DATA_DIR / "projects_technology.csv"
 
@@ -57,6 +54,19 @@ class TabularMLP(nn.Module):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.network(x).squeeze(1)
+
+
+def bootstrap_interval(labels, scores, samples=1000):
+    """Estimate a 95% ROC-AUC interval by resampling final test predictions."""
+    generator = np.random.default_rng(SEED)
+    values = []
+    labels = np.asarray(labels)
+    scores = np.asarray(scores)
+    for _ in range(samples):
+        indices = generator.integers(0, len(labels), len(labels))
+        if np.unique(labels[indices]).size == 2:
+            values.append(roc_auc_score(labels[indices], scores[indices]))
+    return [round(float(value), 3) for value in np.percentile(values, [2.5, 97.5])]
 
 
 def train_model():
@@ -210,6 +220,19 @@ def train_model():
     with open(metadata_path, "wb") as f:
         pickle.dump(metadata, f)
     print(f"✓ Saved metadata to {metadata_path}")
+
+    OUTPUT_PATH.parent.mkdir(exist_ok=True)
+    final_metrics = json.loads(OUTPUT_PATH.read_text()) if OUTPUT_PATH.exists() else {}
+    final_metrics["task_1_tabular_mlp"] = {
+        "model": "Tabular-only PyTorch MLP",
+        "features": numeric + categorical,
+        "validation_auc": round(float(best_val_auc), 3),
+        "test_auc": round(float(test_auc), 3),
+        "test_auc_95_ci": bootstrap_interval(test_targets, test_logits),
+        "best_epoch": best_epoch,
+    }
+    OUTPUT_PATH.write_text(json.dumps(final_metrics, indent=2) + "\n")
+    print(f"✓ Saved Task 1 metrics to {OUTPUT_PATH}")
 
     print("\n" + "=" * 60)
     print("Training Complete!")
