@@ -51,6 +51,20 @@ The campaign metadata is the strongest signal in this dataset. Text carries some
 
 The machine-readable final results are in `outputs/final_metrics.json`.
 
+### Can We Accurately Predict Kickstarter Success?
+
+For this dataset, the Task 1 metadata model has **good ranking performance**:
+its test ROC-AUC is `0.846`, with a bootstrap 95% confidence interval of
+`[0.803, 0.889]`. In practical terms, it usually assigns a higher score to a
+successful historical campaign than to an unsuccessful one.
+
+This does **not** mean the model can accurately guarantee whether an individual
+future campaign will succeed. ROC-AUC measures ranking across many examples, not
+the certainty of a single prediction. The dataset is limited to Kickstarter
+Technology projects, and important factors such as audience, marketing, timing,
+product quality, and press coverage are not represented. Treat the result as an
+educational demonstration of predictive patterns in historical data.
+
 ## Dataset and Target
 
 The data directory contains one row per Kickstarter Technology project and one matching face crop per project. The `project_id` connects a row to `faces/{project_id}.png`.
@@ -331,13 +345,43 @@ Use the notebooks as a guided path:
 
 ## Use the Demo App
 
-The Streamlit interface deliberately demonstrates **Task 1 only**:
+The Streamlit interface deliberately demonstrates **Task 1 only**. It is an
+interactive way to see the trained tabular MLP make one prediction from the same
+pre-launch metadata it used during training:
 
 ```bash
 streamlit run app.py
 ```
 
-It requests the same numeric and categorical values used by the tabular MLP and returns its predicted probability. It does not accept text or images because Tasks 2 and 3 must remain independent for a fair comparison.
+Open `http://localhost:8501` after Streamlit starts.
+
+### How the UI Works
+
+1. Enter the funding goal, campaign duration, and preparation duration.
+2. Enter the supplied derived metadata: title length, blurb length, blurb word
+    count, and detected face-crop area.
+3. Choose the supplied country, technology subcategory, and inferred-gender
+    value.
+4. Select **Predict success probability**.
+
+The app applies the saved Task 1 scaler and one-hot encoder, passes the result
+to the saved PyTorch MLP, applies sigmoid, and displays the resulting estimate.
+It does not upload or analyze a person's image and it does not read title or
+blurb text. That is intentional: the separate Task 2 and Task 3 experiments
+measure those modalities fairly.
+
+### Example Prediction Flow
+
+```text
+form values
+     -> saved StandardScaler + OneHotEncoder
+     -> saved TabularMLP
+     -> sigmoid(logit)
+     -> displayed probability
+```
+
+If the model artifacts are missing, train Task 1 first with `python
+train_model.py`, then restart Streamlit.
 
 ## Repository Guide
 
